@@ -1,26 +1,94 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #f4f1ea;
+  color: #1c1917;
+}
+
+/* Paper styles (spec §5.1). Drawn inside a page, so cqw scales them with the page. */
+.paper {
+  position: absolute;
+  inset: 0;
+  --line: color-mix(in srgb, var(--ink-color) 18%, transparent);
+  background-color: var(--paper-color);
+}
+.paper[data-paper="lined"] {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(6cqw - 1px),
+    var(--line) calc(6cqw - 1px) 6cqw
+  );
+}
+.paper[data-paper="dotted"] {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ink-color) 30%, transparent) 0.35cqw,
+    transparent 0.45cqw
+  );
+  background-size: 5cqw 5cqw;
+}
+.paper[data-paper="grid"] {
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 5cqw 5cqw;
+}
+.paper[data-paper="kraft"] {
+  background-image:
+    radial-gradient(circle at 20% 30%, rgb(0 0 0 / 0.05), transparent 40%),
+    radial-gradient(
+      circle at 80% 70%,
+      rgb(255 255 255 / 0.12),
+      transparent 45%
+    ),
+    radial-gradient(circle at 60% 10%, rgb(0 0 0 / 0.04), transparent 30%);
+}
+.paper[data-paper="watercolor"] {
+  background-image:
+    radial-gradient(
+      ellipse at 15% 20%,
+      color-mix(in srgb, var(--accent-color) 14%, transparent),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 85% 80%,
+      color-mix(in srgb, var(--accent-color) 10%, transparent),
+      transparent 50%
+    );
+}
+
+/* Cover materials. */
+.cover {
+  background-color: var(--diary-cover-color);
+}
+.cover[data-material="linen"] {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgb(255 255 255 / 0.06) 0 1px,
+      transparent 1px 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.05) 0 1px,
+      transparent 1px 3px
+    );
+}
+.cover[data-material="leather"] {
+  background-image:
+    radial-gradient(
+      ellipse at 30% 20%,
+      rgb(255 255 255 / 0.12),
+      transparent 55%
+    ),
+    radial-gradient(ellipse at 70% 90%, rgb(0 0 0 / 0.25), transparent 60%);
+}
+.cover[data-material="kraft"] {
+  background-image:
+    radial-gradient(circle at 25% 35%, rgb(0 0 0 / 0.08), transparent 35%),
+    radial-gradient(circle at 75% 65%, rgb(255 255 255 / 0.1), transparent 40%);
 }

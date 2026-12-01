@@ -2,7 +2,7 @@ import type { Diary, ImageRecord, Page, PageItem } from "@/lib/schema";
 
 type Generated = "id" | "createdAt" | "updatedAt";
 /** Omit that distributes over a union, so each item type keeps its own props. */
-type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
   ? Omit<T, K>
   : never;
 
