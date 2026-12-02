@@ -36,7 +36,8 @@ export function useEditorKeyboard(store: EditorStore) {
       if (!id || !item) return;
 
       if (e.key === "Escape") {
-        s.select(null);
+        if (s.cropId) s.setCropId(null);
+        else s.select(null);
       } else if (e.key === "Delete" || e.key === "Backspace") {
         e.preventDefault();
         s.commit((d) => deleteItem(d, id));

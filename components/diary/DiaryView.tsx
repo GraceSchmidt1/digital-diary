@@ -13,7 +13,7 @@ export function DiaryView({ id }: { id: string }) {
   const editor = useMemo(
     () =>
       state.status === "ready"
-        ? { store: createEditorStore(state.doc), imageUrls: state.imageUrls }
+        ? { store: createEditorStore(state.doc, state.images) }
         : null,
     [state],
   );

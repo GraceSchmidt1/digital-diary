@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Doc } from "@/lib/editor/operations";
+import type { ImageMap } from "@/lib/images/types";
 import type { Diary } from "@/lib/schema";
 import { getRepository } from "@/lib/repository";
 import { ensureSampleDiary } from "@/lib/seed/sampleDiary";
@@ -8,9 +9,9 @@ type DiaryDocState =
   | { status: "loading" }
   | { status: "missing" }
   | { status: "error" }
-  | { status: "ready"; doc: Doc; imageUrls: Record<string, string> };
+  | { status: "ready"; doc: Doc; images: ImageMap };
 
-/** Loads a diary, its pages and items, and object URLs for its photos. */
+/** Loads a diary, its pages and items, and its photos (as object URLs). */
 export function useDiaryDoc(id: string) {
   const [state, setState] = useState<DiaryDocState>({ status: "loading" });
 
@@ -30,14 +31,24 @@ export function useDiaryDoc(id: string) {
         await Promise.all(pages.map((page) => repo.listItems(page.id)))
       ).flat();
 
-      const imageUrls: Record<string, string> = {};
+      const images: ImageMap = {};
       for (const item of items) {
-        if (item.type !== "photo" || imageUrls[item.props.imageId]) continue;
-        const blob = await repo.getImageBlob(item.props.imageId, "display");
-        if (blob) {
+        const imageId = item.type === "photo" ? item.props.imageId : null;
+        if (!imageId || images[imageId]) continue;
+        const [record, blob] = await Promise.all([
+          repo.getImage(imageId),
+          repo.getImageBlob(imageId, "display"),
+        ]);
+        if (record && blob) {
           const url = URL.createObjectURL(blob);
           urls.push(url);
-          imageUrls[item.props.imageId] = url;
+          images[imageId] = {
+            url,
+            width: record.width,
+            height: record.height,
+            // Only seeded placeholders are SVG; uploads are always JPEG.
+            placeholder: blob.type === "image/svg+xml",
+          };
         }
       }
 
@@ -50,7 +61,7 @@ export function useDiaryDoc(id: string) {
         pages,
         items: Object.fromEntries(items.map((i) => [i.id, i])),
       };
-      setState({ status: "ready", doc, imageUrls });
+      setState({ status: "ready", doc, images });
     })().catch((error: unknown) => {
       console.error(error);
       if (!cancelled) setState({ status: "error" });

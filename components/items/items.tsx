@@ -6,22 +6,29 @@ import type {
   TapeProps,
 } from "@/lib/schema";
 import { cqw, fontStack } from "@/lib/theme/tokens";
+import { cropStyle } from "@/lib/editor/crop";
+import { getFrame } from "@/components/frames/registry";
 
-// Minimal item visuals for M1. Frames (M3), real stickers and tape (M4) replace these.
+// Labels, stickers and tape are minimal until M4.
 
 export function PhotoItem({ props, src }: { props: PhotoProps; src?: string }) {
-  if (!src) {
-    return <div className="h-full w-full bg-black/10" aria-hidden />;
-  }
+  const Frame = getFrame(props.frameId).component;
   return (
-    // Blob URLs from IndexedDB can't go through next/image.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt={props.altText ?? props.back.note}
-      className="h-full w-full object-cover shadow-md"
-      draggable={false}
-    />
+    <Frame>
+      <div className="h-full w-full overflow-hidden bg-black/10">
+        {src && (
+          // Blob URLs from IndexedDB can't go through next/image.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={src}
+            alt={props.altText ?? props.back.note}
+            className="h-full w-full"
+            style={cropStyle(props.crop)}
+            draggable={false}
+          />
+        )}
+      </div>
+    </Frame>
   );
 }
 
@@ -91,7 +98,7 @@ export function TapeItem({ props }: { props: TapeProps }) {
 export function SlotItem() {
   return (
     <div className="flex h-full w-full items-center justify-center rounded-sm border-2 border-dashed border-[color-mix(in_srgb,var(--ink-color)_30%,transparent)] text-[color-mix(in_srgb,var(--ink-color)_45%,transparent)]">
-      <span style={{ fontSize: cqw(12) }}>Photo</span>
+      <span style={{ fontSize: cqw(12) }}>+ Add photo</span>
     </div>
   );
 }

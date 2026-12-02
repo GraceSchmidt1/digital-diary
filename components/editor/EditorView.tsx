@@ -21,7 +21,7 @@ export function EditorView() {
 
   return (
     <main className="flex flex-1 flex-col gap-3 p-3 sm:p-4">
-      <Toolbar status={status} />
+      <Toolbar status={status} pageIndex={index} />
       <Spread
         pages={pages}
         pageSize={pageSize}

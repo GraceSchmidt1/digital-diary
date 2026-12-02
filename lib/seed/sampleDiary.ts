@@ -4,6 +4,7 @@ import type {
   NewPageItem,
 } from "@/lib/repository/DiaryRepository";
 import type { Diary, LabelProps } from "@/lib/schema";
+import { DEFAULT_CROP } from "@/lib/editor/crop";
 import { PRESETS } from "@/lib/theme/presets";
 import { placeholderBlob, placeholderSvg } from "./placeholder";
 
@@ -99,13 +100,13 @@ export async function createSampleDiary(repo: DiaryRepository): Promise<Diary> {
     imageIds[key] = image.id;
   }
 
-  const photo = (key: PhotoKey, b: Box): SeedItem => ({
+  const photo = (key: PhotoKey, b: Box, frameId: string): SeedItem => ({
     ...b,
     type: "photo",
     props: {
       imageId: imageIds[key],
-      frameId: "none",
-      crop: { x: 0, y: 0, scale: 1 },
+      frameId,
+      crop: { ...DEFAULT_CROP },
       flipped: false,
       back: { note: NOTES[key] },
     },
@@ -123,7 +124,7 @@ export async function createSampleDiary(repo: DiaryRepository): Promise<Diary> {
           color: theme.inkColor,
         }),
       },
-      photo("highway", box(0.12, 0.2, 0.76, 0.4, -2, 2)),
+      photo("highway", box(0.12, 0.2, 0.76, 0.4, -2, 2), "polaroid"),
       {
         ...box(0.39, 0.18, 0.22, 0.04, -4, 3),
         type: "tape",
@@ -144,8 +145,8 @@ export async function createSampleDiary(repo: DiaryRepository): Promise<Diary> {
       },
     ],
     [
-      photo("canyon", box(0.1, 0.08, 0.55, 0.32, 3, 1)),
-      photo("lake", box(0.35, 0.45, 0.55, 0.32, -3, 2)),
+      photo("canyon", box(0.1, 0.08, 0.55, 0.32, 3, 1), "taped"),
+      photo("lake", box(0.35, 0.45, 0.55, 0.32, -3, 2), "classic"),
       {
         ...box(0.5, 0.06, 0.2, 0.035, 8, 3),
         type: "tape",
@@ -163,9 +164,9 @@ export async function createSampleDiary(repo: DiaryRepository): Promise<Diary> {
         type: "label",
         props: label("Somewhere in Utah", { align: "right" }),
       },
-      photo("diner", box(0.06, 0.1, 0.45, 0.26, -5, 1)),
-      photo("motel", box(0.5, 0.22, 0.45, 0.26, 4, 2)),
-      photo("sunset", box(0.2, 0.54, 0.6, 0.34, -1, 3)),
+      photo("diner", box(0.06, 0.1, 0.45, 0.26, -5, 1), "stamp"),
+      photo("motel", box(0.5, 0.22, 0.45, 0.26, 4, 2), "film"),
+      photo("sunset", box(0.2, 0.54, 0.6, 0.34, -1, 3), "deckled"),
     ],
     [
       {

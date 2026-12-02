@@ -20,10 +20,11 @@ const itemBase = z.object({
 export const PhotoProps = z.object({
   imageId: z.uuid(),
   frameId: z.string().min(1),
+  /** Focus point (0–1, 0.5 = centred) and zoom (1–3) of the photo inside its frame. */
   crop: z.object({
-    x: z.number(),
-    y: z.number(),
-    scale: z.number().positive(),
+    x: fraction,
+    y: fraction,
+    scale: z.number().min(1).max(3),
   }),
   flipped: z.boolean(),
   back: z.object({

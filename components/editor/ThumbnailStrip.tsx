@@ -19,7 +19,8 @@ import { ToolButton } from "./Toolbar";
 
 /** Page thumbnails for navigation, plus actions for the current page. */
 export function ThumbnailStrip({ index }: { index: number }) {
-  const { store, imageUrls } = useEditorContext();
+  const { store } = useEditorContext();
+  const images = useEditor((s) => s.images);
   const diary = useEditor((s) => s.doc.diary);
   const pages = useEditor((s) => s.doc.pages);
   const items = useEditor((s) => s.doc.items);
@@ -53,7 +54,7 @@ export function ThumbnailStrip({ index }: { index: number }) {
                   items={byPage.get(page.id) ?? []}
                   theme={diary.theme}
                   pageSize={diary.pageSize}
-                  imageUrls={imageUrls}
+                  images={images}
                 />
               </div>
             </button>

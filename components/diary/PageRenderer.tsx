@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import type { ImageMap } from "@/lib/images/types";
 import type { Page, PageItem, PageSize, Theme } from "@/lib/schema";
 import { PAGE_ASPECT, resolvePaper, themeToCssVars } from "@/lib/theme/tokens";
 import {
@@ -14,8 +15,7 @@ interface PageRendererProps {
   items: PageItem[];
   theme: Theme;
   pageSize: PageSize;
-  /** imageId → object URL */
-  imageUrls: Record<string, string>;
+  images: ImageMap;
 }
 
 /** Draws one page from data. Shared by Edit and Read modes (CLAUDE.md rule 3). */
@@ -24,7 +24,7 @@ export function PageRenderer({
   items,
   theme,
   pageSize,
-  imageUrls,
+  images,
 }: PageRendererProps) {
   const paper = resolvePaper(theme, page.background);
   const style = {
@@ -55,24 +55,18 @@ export function PageRenderer({
             zIndex: item.z,
           }}
         >
-          <ItemView item={item} imageUrls={imageUrls} />
+          <ItemView item={item} images={images} />
         </div>
       ))}
     </div>
   );
 }
 
-function ItemView({
-  item,
-  imageUrls,
-}: {
-  item: PageItem;
-  imageUrls: Record<string, string>;
-}) {
+function ItemView({ item, images }: { item: PageItem; images: ImageMap }) {
   switch (item.type) {
     case "photo":
       return (
-        <PhotoItem props={item.props} src={imageUrls[item.props.imageId]} />
+        <PhotoItem props={item.props} src={images[item.props.imageId]?.url} />
       );
     case "label":
       return <LabelItem props={item.props} />;

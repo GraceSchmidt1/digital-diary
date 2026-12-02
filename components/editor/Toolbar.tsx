@@ -11,6 +11,7 @@ import {
   type PresetId,
 } from "@/lib/theme/presets";
 import { useEditor, useEditorContext } from "./EditorContext";
+import { AddPhotosButton, PhotoTools } from "./PhotoTools";
 
 const STATUS_TEXT: Record<SaveStatus, string> = {
   saved: "Saved",
@@ -43,16 +44,23 @@ export function ToolButton({
   );
 }
 
-export function Toolbar({ status }: { status: SaveStatus }) {
+export function Toolbar({
+  status,
+  pageIndex,
+}: {
+  status: SaveStatus;
+  pageIndex: number;
+}) {
   const { store } = useEditorContext();
   const diary = useEditor((s) => s.doc.diary);
   const canUndo = useEditor((s) => s.past.length > 0);
   const canRedo = useEditor((s) => s.future.length > 0);
   const snap = useEditor((s) => s.snap);
   const lockAspect = useEditor((s) => s.lockAspect);
-  const selectedId = useEditor((s) =>
-    s.selectedId && s.doc.items[s.selectedId] ? s.selectedId : null,
+  const selected = useEditor((s) =>
+    s.selectedId ? s.doc.items[s.selectedId] : undefined,
   );
+  const selectedId = selected?.id ?? null;
   const preset = matchPreset(diary.theme);
   const s = () => store.getState();
 
@@ -109,6 +117,8 @@ export function Toolbar({ status }: { status: SaveStatus }) {
         aria-label="Selected item"
         role="toolbar"
       >
+        <AddPhotosButton pageIndex={pageIndex} />
+        {selected?.type === "photo" && <PhotoTools item={selected} />}
         <ToolButton
           disabled={!selectedId}
           onClick={() =>

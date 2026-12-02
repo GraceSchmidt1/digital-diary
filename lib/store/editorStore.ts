@@ -1,6 +1,7 @@
 import { produce, type Draft } from "immer";
 import { createStore } from "zustand/vanilla";
 import type { Doc } from "@/lib/editor/operations";
+import type { ImageInfo, ImageMap } from "@/lib/images/types";
 
 export const HISTORY_LIMIT = 100;
 
@@ -17,6 +18,12 @@ export interface EditorState {
   pageIndex: number;
   snap: boolean;
   lockAspect: boolean;
+  /** Photo being cropped (pan/zoom inside its frame), if any. */
+  cropId: string | null;
+  /** Loaded images. Not part of undo history; images are stored as soon as they're added. */
+  images: ImageMap;
+  upload: { done: number; total: number } | null;
+  uploadError: string | null;
 
   /** Apply an edit as one undo step. */
   commit(recipe: Recipe): void;
@@ -31,12 +38,15 @@ export interface EditorState {
   setPageIndex(index: number): void;
   toggleSnap(): void;
   toggleLockAspect(): void;
+  setCropId(id: string | null): void;
+  addImage(id: string, info: ImageInfo): void;
+  setUpload(upload: EditorState["upload"], error?: string | null): void;
 }
 
 const pushPast = (past: Doc[], doc: Doc) =>
   [...past, doc].slice(-HISTORY_LIMIT);
 
-export function createEditorStore(doc: Doc) {
+export function createEditorStore(doc: Doc, images: ImageMap = {}) {
   return createStore<EditorState>()((set) => ({
     doc,
     past: [],
@@ -46,6 +56,10 @@ export function createEditorStore(doc: Doc) {
     pageIndex: 0,
     snap: true,
     lockAspect: true,
+    cropId: null,
+    images,
+    upload: null,
+    uploadError: null,
 
     commit: (recipe) =>
       set((s) => {
@@ -87,10 +101,24 @@ export function createEditorStore(doc: Doc) {
         return { doc: next, past: pushPast(s.past, s.doc), future: rest };
       }),
 
-    select: (id) => set({ selectedId: id }),
+    // Selecting something else ends crop mode.
+    select: (id) =>
+      set((s) => ({
+        selectedId: id,
+        cropId: id !== null && id === s.cropId ? s.cropId : null,
+      })),
     setPageIndex: (index) => set({ pageIndex: index }),
     toggleSnap: () => set((s) => ({ snap: !s.snap })),
     toggleLockAspect: () => set((s) => ({ lockAspect: !s.lockAspect })),
+    setCropId: (id) =>
+      set((s) => ({ cropId: id, selectedId: id ?? s.selectedId })),
+    addImage: (id, info) =>
+      set((s) => ({ images: { ...s.images, [id]: info } })),
+    setUpload: (upload, error) =>
+      set((s) => ({
+        upload,
+        uploadError: error === undefined ? s.uploadError : error,
+      })),
   }));
 }
 

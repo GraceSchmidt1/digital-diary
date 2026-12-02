@@ -6,8 +6,6 @@ import type { EditorState, EditorStore } from "@/lib/store/editorStore";
 
 interface EditorContextValue {
   store: EditorStore;
-  /** imageId → object URL */
-  imageUrls: Record<string, string>;
 }
 
 const EditorContext = createContext<EditorContextValue | null>(null);
