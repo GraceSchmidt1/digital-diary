@@ -1,6 +1,14 @@
 import { current, type Draft } from "immer";
 import { newId, nowIso } from "@/lib/ids";
-import type { Diary, Page, PageItem, PhotoProps } from "@/lib/schema";
+import type {
+  Diary,
+  Page,
+  PageBackground,
+  PageItem,
+  PageSize,
+  PhotoProps,
+  Theme,
+} from "@/lib/schema";
 import { DEFAULT_CROP } from "./crop";
 import { clampBox, pickBox, type Box } from "./geometry";
 import { templateItems, type TemplateId } from "./templates";
@@ -354,4 +362,41 @@ export function setItemProps<T extends PageItem["type"]>(
 ) {
   const item = d.items[id];
   if (item?.type === type) Object.assign(item.props, patch);
+}
+
+// Diary settings (theme, page size, cover)
+
+export function setTheme(d: D, patch: Partial<Theme>) {
+  Object.assign(d.diary.theme, patch);
+}
+
+export function applyTheme(d: D, theme: Theme) {
+  d.diary.theme = structuredClone(theme);
+}
+
+/** Items are stored as page fractions, so the layout scales with the new page shape. */
+export function setPageSize(d: D, size: PageSize) {
+  d.diary.pageSize = size;
+}
+
+/** Overrides this page's paper; `null` goes back to the diary's paper. */
+export function setPageBackground(
+  d: D,
+  pageId: string,
+  patch: PageBackground | null,
+) {
+  const page = d.pages.find((p) => p.id === pageId);
+  if (!page) return;
+  page.background = patch === null ? null : { ...page.background, ...patch };
+}
+
+export function setCover(d: D, patch: Partial<Diary["cover"]>) {
+  Object.assign(d.diary.cover, patch);
+}
+
+export function setDiaryText(
+  d: D,
+  patch: Partial<Pick<Diary, "title" | "subtitle">>,
+) {
+  Object.assign(d.diary, patch);
 }

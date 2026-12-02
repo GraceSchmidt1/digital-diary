@@ -46,6 +46,36 @@ export const PRESETS = {
       fontSizeBase: 16,
     },
   },
+  moleskine: {
+    name: "Classic Moleskine",
+    theme: {
+      coverColor: "#222222",
+      coverMaterial: "leather",
+      paperColor: "#f5efe0",
+      paperStyle: "lined",
+      inkColor: "#1f1f1f",
+      accentColor: "#b23a48",
+      fontHeading: "Playfair Display",
+      fontBody: "Lora",
+      fontHandwriting: "Kalam",
+      fontSizeBase: 16,
+    },
+  },
+  beach: {
+    name: "Beach Day",
+    theme: {
+      coverColor: "#5bb5c9",
+      coverMaterial: "linen",
+      paperColor: "#fffdf5",
+      paperStyle: "watercolor",
+      inkColor: "#2f4858",
+      accentColor: "#f29e4c",
+      fontHeading: "Fraunces",
+      fontBody: "Inter",
+      fontHandwriting: "Patrick Hand",
+      fontSizeBase: 16,
+    },
+  },
 } as const satisfies Record<string, { name: string; theme: Theme }>;
 
 export type PresetId = keyof typeof PRESETS;

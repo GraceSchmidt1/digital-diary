@@ -10,18 +10,16 @@ import {
   setItemProps,
   type Doc,
 } from "@/lib/editor/operations";
-import type { EditorState } from "@/lib/store/editorStore";
-import { PAGE_ASPECT } from "@/lib/theme/tokens";
+import { FONT_NAMES, PAGE_ASPECT } from "@/lib/theme/tokens";
 import { STICKERS, StickerArt } from "@/components/stickers/stickers";
 import { useEditor, useEditorContext } from "./EditorContext";
 import { AddPhotosButton } from "./PhotoTools";
 import { Popover } from "./Popover";
 import { ToolButton } from "./Toolbar";
+import { useLiveEdit } from "./useLiveEdit";
 
 type ItemOf<T extends PageItem["type"]> = Extract<PageItem, { type: T }>;
 
-/** Fonts loaded in app/fonts.ts. */
-const FONTS = ["Caveat", "Patrick Hand", "Fraunces", "Lora", "Special Elite"];
 const SIZE_PRESETS = { S: 16, M: 22, L: 30, XL: 40 } as const;
 const TAPE_PATTERNS: TapeProps["pattern"][] = [
   "stripes",
@@ -31,21 +29,6 @@ const TAPE_PATTERNS: TapeProps["pattern"][] = [
 ];
 
 const control = "min-h-9 rounded-md border bg-white px-2 text-sm";
-
-/**
- * Sliders and colour pickers fire many changes per drag: record them as one
- * undo step, from focus to blur.
- */
-function useLiveEdit() {
-  const { store } = useEditorContext();
-  const s = () => store.getState();
-  return {
-    begin: () => s().beginGesture(),
-    end: () => s().endGesture(),
-    apply: (recipe: Parameters<EditorState["commit"]>[0]) =>
-      (s().gestureStart ? s().live : s().commit)(recipe),
-  };
-}
 
 /** Buttons for adding text, stickers and tape (and photos) to the current page. */
 export function AddTools({ pageIndex }: { pageIndex: number }) {
@@ -129,7 +112,7 @@ export function LabelTools({ item }: { item: ItemOf<"label"> }) {
         value={p.fontFamily}
         onChange={(e) => set({ fontFamily: e.target.value })}
       >
-        {FONTS.map((f) => (
+        {FONT_NAMES.map((f) => (
           <option key={f} value={f}>
             {f}
           </option>

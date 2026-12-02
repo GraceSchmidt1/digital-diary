@@ -1,9 +1,11 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import { Spread } from "@/components/diary/Spread";
 import { useAutosave } from "@/lib/hooks/useAutosave";
 import { EditablePage } from "./EditablePage";
 import { PhotoFocus } from "./PhotoFocus";
+import { ThemePanel } from "./ThemePanel";
 import { useEditor, useEditorContext } from "./EditorContext";
 import { ThumbnailStrip } from "./ThumbnailStrip";
 import { Toolbar } from "./Toolbar";
@@ -15,6 +17,8 @@ export function EditorView() {
   const pageSize = useEditor((s) => s.doc.diary.pageSize);
   const pageIndex = useEditor((s) => s.pageIndex);
   const focused = useEditor((s) => s.focusId !== null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
   const status = useAutosave(store);
   useEditorKeyboard(store);
 
@@ -24,11 +28,17 @@ export function EditorView() {
   return (
     <>
       <main
-        className="flex flex-1 flex-col gap-3 p-3 sm:p-4"
+        // On desktop, leave room for the settings panel so the notebook stays in view.
+        className={`flex flex-1 flex-col gap-3 p-3 sm:p-4 ${settingsOpen ? "md:pr-[376px]" : ""}`}
         // While a photo is lifted, the notebook behind it can't be reached.
         inert={focused}
       >
-        <Toolbar status={status} pageIndex={index} />
+        <Toolbar
+          status={status}
+          pageIndex={index}
+          settingsOpen={settingsOpen}
+          onToggleSettings={() => setSettingsOpen((o) => !o)}
+        />
         <Spread
           pages={pages}
           pageSize={pageSize}
@@ -42,6 +52,7 @@ export function EditorView() {
         />
         <ThumbnailStrip index={index} />
       </main>
+      {settingsOpen && <ThemePanel onClose={closeSettings} />}
       <PhotoFocus />
     </>
   );

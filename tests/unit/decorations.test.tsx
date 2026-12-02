@@ -144,7 +144,7 @@ describe("labels", () => {
 
   it("sizes text relative to the page and wraps at the box width", () => {
     const style = labelStyle(props);
-    expect(style.fontSize).toBe(cqw(20));
+    expect(style.fontSize).toBe(`calc(${cqw(20)} * var(--font-scale, 1))`);
     const html = renderToStaticMarkup(<LabelItem props={props} />);
     expect(html).toContain("whitespace-pre-wrap");
     expect(html).toContain("break-words");

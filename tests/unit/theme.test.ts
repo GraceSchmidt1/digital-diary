@@ -27,7 +27,7 @@ describe("tokens", () => {
   });
 
   it("maps known fonts to next/font variables and quotes unknown ones", () => {
-    expect(fontStack("Caveat", "cursive")).toBe("var(--font-caveat), cursive");
+    expect(fontStack("Caveat")).toBe("var(--font-caveat), cursive");
     expect(fontStack("Comic Sans")).toBe('"Comic Sans", serif');
   });
 
@@ -35,7 +35,8 @@ describe("tokens", () => {
     const vars = themeToCssVars(PRESETS.midnight.theme);
     expect(vars["--paper-color"]).toBe("#1c2233");
     expect(vars["--font-heading"]).toBe("var(--font-fraunces), serif");
-    expect(Object.keys(vars)).toHaveLength(10);
+    expect(vars["--font-scale"]).toBe("1");
+    expect(Object.keys(vars)).toHaveLength(11);
   });
 
   it("uses a page's override over the diary theme", () => {

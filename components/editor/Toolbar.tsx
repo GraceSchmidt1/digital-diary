@@ -4,12 +4,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { SaveStatus } from "@/lib/editor/autosave";
 import { deleteItem, duplicateItem, shiftLayer } from "@/lib/editor/operations";
-import {
-  matchPreset,
-  PRESET_IDS,
-  PRESETS,
-  type PresetId,
-} from "@/lib/theme/presets";
 import { useEditor, useEditorContext } from "./EditorContext";
 import { AddTools, LabelTools, StickerTools, TapeTools } from "./ItemTools";
 import { PhotoTools } from "./PhotoTools";
@@ -48,9 +42,13 @@ export function ToolButton({
 export function Toolbar({
   status,
   pageIndex,
+  settingsOpen,
+  onToggleSettings,
 }: {
   status: SaveStatus;
   pageIndex: number;
+  settingsOpen: boolean;
+  onToggleSettings: () => void;
 }) {
   const { store } = useEditorContext();
   const diary = useEditor((s) => s.doc.diary);
@@ -62,7 +60,6 @@ export function Toolbar({
     s.selectedId ? s.doc.items[s.selectedId] : undefined,
   );
   const selectedId = selected?.id ?? null;
-  const preset = matchPreset(diary.theme);
   const s = () => store.getState();
 
   return (
@@ -86,30 +83,9 @@ export function Toolbar({
         <ToolButton pressed={snap} onClick={() => s().toggleSnap()}>
           Snap
         </ToolButton>
-        <select
-          aria-label="Theme"
-          className="min-h-9 rounded-md border bg-white px-2 text-sm"
-          value={preset ?? "custom"}
-          onChange={(e) => {
-            const theme = structuredClone(
-              PRESETS[e.target.value as PresetId].theme,
-            );
-            s().commit((d) => {
-              d.diary.theme = theme;
-            });
-          }}
-        >
-          {PRESET_IDS.map((id) => (
-            <option key={id} value={id}>
-              {PRESETS[id].name}
-            </option>
-          ))}
-          {!preset && (
-            <option value="custom" disabled>
-              Custom
-            </option>
-          )}
-        </select>
+        <ToolButton pressed={settingsOpen} onClick={onToggleSettings}>
+          Theme &amp; cover
+        </ToolButton>
       </header>
 
       <div

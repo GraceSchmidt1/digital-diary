@@ -147,7 +147,8 @@ export function labelClass(props: LabelProps): string {
 export function labelStyle(props: LabelProps): CSSProperties {
   return {
     fontFamily: fontStack(props.fontFamily),
-    fontSize: cqw(props.fontSize),
+    // Scaled by the theme's base text size (spec §5.1).
+    fontSize: `calc(${cqw(props.fontSize)} * var(--font-scale, 1))`,
     fontWeight: props.bold ? 700 : 400,
     fontStyle: props.italic ? "italic" : "normal",
     textAlign: props.align,

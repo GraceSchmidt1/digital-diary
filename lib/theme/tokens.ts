@@ -14,19 +14,42 @@ export const PAGE_ASPECT: Record<PageSize, number> = {
   pocket: 1 / 1.6,
 };
 
-/** Font name (as stored in data) → CSS variable set by next/font in app/fonts.ts. */
-const FONT_VARS: Record<string, string> = {
-  Caveat: "--font-caveat",
-  "Patrick Hand": "--font-patrick-hand",
-  Fraunces: "--font-fraunces",
-  Lora: "--font-lora",
-  "Special Elite": "--font-special-elite",
-};
+/** The curated diary fonts (spec §5.4): name as stored in data → next/font CSS variable (app/fonts.ts). */
+export const FONTS = {
+  Caveat: { cssVar: "--font-caveat", fallback: "cursive", kind: "Handwriting" },
+  "Patrick Hand": {
+    cssVar: "--font-patrick-hand",
+    fallback: "cursive",
+    kind: "Handwriting",
+  },
+  Kalam: { cssVar: "--font-kalam", fallback: "cursive", kind: "Handwriting" },
+  Fraunces: { cssVar: "--font-fraunces", fallback: "serif", kind: "Heading" },
+  "Playfair Display": {
+    cssVar: "--font-playfair",
+    fallback: "serif",
+    kind: "Heading",
+  },
+  Lora: { cssVar: "--font-lora", fallback: "serif", kind: "Body" },
+  Inter: { cssVar: "--font-inter", fallback: "sans-serif", kind: "Body" },
+  "Special Elite": {
+    cssVar: "--font-special-elite",
+    fallback: "monospace",
+    kind: "Typewriter",
+  },
+} as const satisfies Record<
+  string,
+  { cssVar: string; fallback: string; kind: string }
+>;
 
-export function fontStack(name: string, fallback = "serif"): string {
-  const cssVar = FONT_VARS[name];
-  return cssVar ? `var(${cssVar}), ${fallback}` : `"${name}", ${fallback}`;
+export const FONT_NAMES = Object.keys(FONTS) as (keyof typeof FONTS)[];
+
+export function fontStack(name: string): string {
+  const font = FONTS[name as keyof typeof FONTS];
+  return font ? `var(${font.cssVar}), ${font.fallback}` : `"${name}", serif`;
 }
+
+/** Label sizes are stored as if the base text size were this; the theme's base scales them. */
+export const BASE_FONT_SIZE = 16;
 
 /** px at the reference page width → container-query width units. */
 export function cqw(px: number): string {
@@ -46,8 +69,9 @@ export function themeToCssVars(theme: Theme): CssVars {
     "--accent-color": theme.accentColor,
     "--font-heading": fontStack(theme.fontHeading),
     "--font-body": fontStack(theme.fontBody),
-    "--font-handwriting": fontStack(theme.fontHandwriting, "cursive"),
+    "--font-handwriting": fontStack(theme.fontHandwriting),
     "--font-size-base": cqw(theme.fontSizeBase),
+    "--font-scale": String(theme.fontSizeBase / BASE_FONT_SIZE),
   };
 }
 
