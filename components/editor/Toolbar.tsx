@@ -11,7 +11,8 @@ import {
   type PresetId,
 } from "@/lib/theme/presets";
 import { useEditor, useEditorContext } from "./EditorContext";
-import { AddPhotosButton, PhotoTools } from "./PhotoTools";
+import { AddTools, LabelTools, StickerTools, TapeTools } from "./ItemTools";
+import { PhotoTools } from "./PhotoTools";
 
 const STATUS_TEXT: Record<SaveStatus, string> = {
   saved: "Saved",
@@ -111,14 +112,20 @@ export function Toolbar({
         </select>
       </header>
 
-      {/* Context toolbar for the selected item. Always rendered to avoid layout shift. */}
       <div
         className="flex flex-wrap items-center gap-2"
+        role="toolbar"
+        aria-label="Add"
+      >
+        <AddTools pageIndex={pageIndex} />
+      </div>
+
+      {/* Context toolbar for the selected item. Always rendered to avoid layout shift. */}
+      <div
+        className="flex min-h-9 flex-wrap items-center gap-2"
         aria-label="Selected item"
         role="toolbar"
       >
-        <AddPhotosButton pageIndex={pageIndex} />
-        {selected?.type === "photo" && <PhotoTools item={selected} />}
         <ToolButton
           disabled={!selectedId}
           onClick={() =>
@@ -158,9 +165,18 @@ export function Toolbar({
         >
           Delete
         </ToolButton>
-        <ToolButton pressed={lockAspect} onClick={() => s().toggleLockAspect()}>
-          Lock ratio
-        </ToolButton>
+        {(selected?.type === "photo" || selected?.type === "sticker") && (
+          <ToolButton
+            pressed={lockAspect}
+            onClick={() => s().toggleLockAspect()}
+          >
+            Lock ratio
+          </ToolButton>
+        )}
+        {selected?.type === "photo" && <PhotoTools item={selected} />}
+        {selected?.type === "label" && <LabelTools item={selected} />}
+        {selected?.type === "sticker" && <StickerTools item={selected} />}
+        {selected?.type === "tape" && <TapeTools item={selected} />}
       </div>
     </div>
   );

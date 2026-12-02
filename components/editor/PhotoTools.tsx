@@ -56,6 +56,7 @@ export function PhotoTools({ item }: { item: Photo }) {
   if (!cropping) {
     return (
       <>
+        <ToolButton onClick={() => s().setFocusId(item.id)}>Flip</ToolButton>
         <FramePicker item={item} />
         <ToolButton onClick={() => s().setCropId(item.id)}>Crop</ToolButton>
       </>

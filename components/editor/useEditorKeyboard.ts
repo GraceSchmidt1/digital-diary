@@ -10,7 +10,7 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 
-/** Editor shortcuts: undo/redo, nudge, delete, duplicate, deselect. */
+/** Editor shortcuts: undo/redo, nudge, delete, duplicate, flip (F), edit text (Enter), deselect. */
 export function useEditorKeyboard(store: EditorStore) {
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -21,6 +21,8 @@ export function useEditorKeyboard(store: EditorStore) {
         return;
       }
       const s = store.getState();
+      // The flip view and inline text editing handle their own keys.
+      if (s.focusId || s.editingId) return;
       const mod = e.metaKey || e.ctrlKey;
       const key = e.key.toLowerCase();
 
@@ -35,7 +37,18 @@ export function useEditorKeyboard(store: EditorStore) {
       const item = id ? s.doc.items[id] : undefined;
       if (!id || !item) return;
 
-      if (e.key === "Escape") {
+      const onItemOrPage =
+        !(e.target instanceof HTMLElement) ||
+        e.target === document.body ||
+        e.target.hasAttribute("data-item-id");
+
+      if (key === "f" && !mod && item.type === "photo") {
+        e.preventDefault();
+        s.setFocusId(id);
+      } else if (e.key === "Enter" && onItemOrPage && item.type === "label") {
+        e.preventDefault();
+        s.setEditingId(id);
+      } else if (e.key === "Escape") {
         if (s.cropId) s.setCropId(null);
         else s.select(null);
       } else if (e.key === "Delete" || e.key === "Backspace") {

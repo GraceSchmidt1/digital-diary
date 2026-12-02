@@ -21,6 +21,7 @@ export function EditablePage({ page }: { page: Page }) {
     [allItems, page.id],
   );
   const [dropping, setDropping] = useState(false);
+  const hiddenItemId = useEditor((s) => s.focusId ?? s.editingId);
 
   function onDrop(e: DragEvent<HTMLDivElement>) {
     if (!hasFiles(e)) return;
@@ -49,6 +50,8 @@ export function EditablePage({ page }: { page: Page }) {
     <div
       className={`relative ${dropping ? "outline-2 outline-offset-4 outline-sky-500 outline-dashed" : ""}`}
       data-editable-page={page.id}
+      // Lets the editing layer size text relative to the page, like PageRenderer.
+      style={{ containerType: "inline-size" }}
       onDragOver={(e) => {
         if (!hasFiles(e)) return;
         e.preventDefault();
@@ -63,6 +66,7 @@ export function EditablePage({ page }: { page: Page }) {
         theme={diary.theme}
         pageSize={diary.pageSize}
         images={images}
+        hiddenItemId={hiddenItemId}
       />
       <SelectionLayer pageId={page.id} items={items} />
     </div>

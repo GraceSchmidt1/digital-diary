@@ -263,3 +263,95 @@ export function setPhotoProps(d: D, id: string, patch: Partial<PhotoProps>) {
   const item = d.items[id];
   if (item?.type === "photo") Object.assign(item.props, patch);
 }
+
+// Labels, stickers and tape
+
+type NewItemFields<T extends PageItem["type"]> = Pick<
+  Extract<PageItem, { type: T }>,
+  "props"
+> &
+  Box;
+
+/** Adds an item on top of the page's stack. Returns its id. */
+function addItem<T extends PageItem["type"]>(
+  d: D,
+  pageId: string,
+  type: T,
+  fields: NewItemFields<T>,
+): string {
+  const t = nowIso();
+  const item = {
+    ...fields,
+    id: newId(),
+    pageId,
+    type,
+    z: (pageItems(d, pageId).at(-1)?.z ?? 0) + 1,
+    createdAt: t,
+    updatedAt: t,
+  } as PageItem; // `type` and `props` are tied together by NewItemFields<T>
+  d.items[item.id] = item;
+  return item.id;
+}
+
+/** An empty label in the theme's handwriting font, centred on the page. */
+export function addLabel(d: D, pageId: string): string {
+  const theme = d.diary.theme;
+  return addItem(d, pageId, "label", {
+    x: 0.2,
+    y: 0.45,
+    w: 0.6,
+    h: 0.1,
+    rotation: 0,
+    props: {
+      text: "",
+      fontFamily: theme.fontHandwriting,
+      fontSize: 22,
+      color: theme.inkColor,
+      align: "center",
+      bold: false,
+      italic: false,
+      background: "none",
+    },
+  });
+}
+
+/** A square sticker in the page centre, coloured by the theme accent. */
+export function addSticker(
+  d: D,
+  pageId: string,
+  stickerId: string,
+  pageAspect: number,
+): string {
+  const w = 0.16;
+  const h = w * pageAspect; // square on the page
+  return addItem(d, pageId, "sticker", {
+    x: 0.5 - w / 2,
+    y: 0.5 - h / 2,
+    w,
+    h,
+    rotation: 0,
+    props: { stickerId },
+  });
+}
+
+export function addTape(d: D, pageId: string): string {
+  return addItem(d, pageId, "tape", {
+    x: 0.3,
+    y: 0.48,
+    w: 0.4,
+    h: 0.045,
+    rotation: -4,
+    props: { pattern: "stripes", color: d.diary.theme.accentColor },
+  });
+}
+
+/** Merge a patch into any item's props (the caller keeps it type-correct; the schema checks on save). */
+export function setItemProps<T extends PageItem["type"]>(
+  d: D,
+  id: string,
+  type: T,
+  patch: Partial<Extract<PageItem, { type: T }>["props"]>,
+) {
+  const item = d.items[id];
+  if (item?.type === type) Object.assign(item.props, patch);
+}

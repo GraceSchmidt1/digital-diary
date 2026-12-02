@@ -16,6 +16,8 @@ interface PageRendererProps {
   theme: Theme;
   pageSize: PageSize;
   images: ImageMap;
+  /** An item drawn by the editor instead (lifted photo, label being edited). */
+  hiddenItemId?: string | null;
 }
 
 /** Draws one page from data. Shared by Edit and Read modes (CLAUDE.md rule 3). */
@@ -25,6 +27,7 @@ export function PageRenderer({
   theme,
   pageSize,
   images,
+  hiddenItemId,
 }: PageRendererProps) {
   const paper = resolvePaper(theme, page.background);
   const style = {
@@ -53,6 +56,7 @@ export function PageRenderer({
             height: `${item.h * 100}%`,
             transform: `rotate(${item.rotation}deg)`,
             zIndex: item.z,
+            visibility: item.id === hiddenItemId ? "hidden" : undefined,
           }}
         >
           <ItemView item={item} images={images} />

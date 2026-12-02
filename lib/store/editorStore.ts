@@ -20,6 +20,10 @@ export interface EditorState {
   lockAspect: boolean;
   /** Photo being cropped (pan/zoom inside its frame), if any. */
   cropId: string | null;
+  /** Photo lifted into the flip view, if any. */
+  focusId: string | null;
+  /** Label being edited inline, if any. */
+  editingId: string | null;
   /** Loaded images. Not part of undo history; images are stored as soon as they're added. */
   images: ImageMap;
   upload: { done: number; total: number } | null;
@@ -39,6 +43,8 @@ export interface EditorState {
   toggleSnap(): void;
   toggleLockAspect(): void;
   setCropId(id: string | null): void;
+  setFocusId(id: string | null): void;
+  setEditingId(id: string | null): void;
   addImage(id: string, info: ImageInfo): void;
   setUpload(upload: EditorState["upload"], error?: string | null): void;
 }
@@ -57,6 +63,8 @@ export function createEditorStore(doc: Doc, images: ImageMap = {}) {
     snap: true,
     lockAspect: true,
     cropId: null,
+    focusId: null,
+    editingId: null,
     images,
     upload: null,
     uploadError: null,
@@ -106,12 +114,25 @@ export function createEditorStore(doc: Doc, images: ImageMap = {}) {
       set((s) => ({
         selectedId: id,
         cropId: id !== null && id === s.cropId ? s.cropId : null,
+        editingId: id !== null && id === s.editingId ? s.editingId : null,
       })),
     setPageIndex: (index) => set({ pageIndex: index }),
     toggleSnap: () => set((s) => ({ snap: !s.snap })),
     toggleLockAspect: () => set((s) => ({ lockAspect: !s.lockAspect })),
     setCropId: (id) =>
       set((s) => ({ cropId: id, selectedId: id ?? s.selectedId })),
+    setFocusId: (id) =>
+      set((s) => ({
+        focusId: id,
+        cropId: null,
+        selectedId: id ?? s.selectedId,
+      })),
+    setEditingId: (id) =>
+      set((s) => ({
+        editingId: id,
+        cropId: null,
+        selectedId: id ?? s.selectedId,
+      })),
     addImage: (id, info) =>
       set((s) => ({ images: { ...s.images, [id]: info } })),
     setUpload: (upload, error) =>
