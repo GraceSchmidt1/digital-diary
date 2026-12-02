@@ -40,11 +40,15 @@ export interface DiaryRepository {
   createPage(input: NewPage): Promise<Page>;
   updatePage(id: string, patch: PagePatch): Promise<Page>;
   deletePage(id: string): Promise<void>;
+  /** Insert or replace a page with a client-chosen id (used by editor autosave). */
+  putPage(page: Page): Promise<Page>;
 
   listItems(pageId: string): Promise<PageItem[]>;
   createItem(input: NewPageItem): Promise<PageItem>;
   updateItem(id: string, patch: PageItemPatch): Promise<PageItem>;
   deleteItem(id: string): Promise<void>;
+  /** Insert or replace an item with a client-chosen id (used by editor autosave). */
+  putItem(item: PageItem): Promise<PageItem>;
 
   saveImage(input: NewImage): Promise<ImageRecord>;
   getImage(id: string): Promise<ImageRecord | undefined>;

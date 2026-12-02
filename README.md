@@ -47,6 +47,16 @@ npm run dev
 
 Then open http://localhost:3000.
 
+### Testing on a phone
+
+Put the phone on the same Wi-Fi as your computer, then run:
+
+```bash
+DEV_ORIGIN=$(ipconfig getifaddr en0) npm run dev   # macOS; use your machine's LAN IP elsewhere
+```
+
+Open the `Network:` URL that the dev server prints (e.g. `http://192.168.1.20:3000`) on the phone.
+
 ### Checks
 
 | Command             | What it does                                   |

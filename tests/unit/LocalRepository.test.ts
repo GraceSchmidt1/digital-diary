@@ -135,3 +135,26 @@ describe("images", () => {
     expect(await repo.getImage(img.id)).toBeUndefined();
   });
 });
+
+describe("upserts", () => {
+  it("inserts with a client id, then replaces", async () => {
+    const { diary, page } = await setup();
+    const t = new Date().toISOString();
+    const id = crypto.randomUUID();
+    const label = { ...newLabel(page.id), id, createdAt: t, updatedAt: t };
+
+    await repo.putItem(label);
+    await repo.putItem({ ...label, x: 0.7 });
+    expect(await repo.listItems(page.id)).toEqual([
+      expect.objectContaining({ id, x: 0.7 }),
+    ]);
+
+    const newPage = { ...page, id: crypto.randomUUID(), position: 1 };
+    await repo.putPage(newPage);
+    expect((await repo.listPages(diary.id)).map((p) => p.id)).toEqual([
+      page.id,
+      newPage.id,
+    ]);
+    await expect(repo.putItem({ ...label, w: 3 })).rejects.toThrow();
+  });
+});

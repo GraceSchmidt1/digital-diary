@@ -1,4 +1,5 @@
 import Dexie, { type Table } from "dexie";
+import { newId, nowIso } from "@/lib/ids";
 import { Diary, ImageRecord, Page, PageItem } from "@/lib/schema";
 import {
   NotFoundError,
@@ -32,8 +33,7 @@ class DiaryDB extends Dexie {
   }
 }
 
-const now = () => new Date().toISOString();
-const newId = () => crypto.randomUUID();
+const now = nowIso;
 
 /** Guest-mode repository backed by IndexedDB. Every read and write is validated with zod. */
 export class LocalRepository implements DiaryRepository {
@@ -133,6 +133,12 @@ export class LocalRepository implements DiaryRepository {
     });
   }
 
+  async putPage(page: Page) {
+    const next = Page.parse({ ...page, updatedAt: now() });
+    await this.db.pages.put(next);
+    return next;
+  }
+
   // Items
 
   async listItems(pageId: string) {
@@ -165,6 +171,12 @@ export class LocalRepository implements DiaryRepository {
 
   async deleteItem(id: string) {
     await this.db.items.delete(id);
+  }
+
+  async putItem(item: PageItem) {
+    const next = PageItem.parse({ ...item, updatedAt: now() });
+    await this.db.items.put(next);
+    return next;
   }
 
   // Images

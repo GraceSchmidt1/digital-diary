@@ -1,27 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
-import type { Diary, Page, PageItem, Theme } from "@/lib/schema";
+import { useEffect, useState } from "react";
+import type { Doc } from "@/lib/editor/operations";
+import type { Diary } from "@/lib/schema";
 import { getRepository } from "@/lib/repository";
 import { ensureSampleDiary } from "@/lib/seed/sampleDiary";
 
-export interface PageWithItems {
-  page: Page;
-  items: PageItem[];
-}
-
-type DiaryState =
+type DiaryDocState =
   | { status: "loading" }
   | { status: "missing" }
   | { status: "error" }
-  | {
-      status: "ready";
-      diary: Diary;
-      pages: PageWithItems[];
-      imageUrls: Record<string, string>;
-    };
+  | { status: "ready"; doc: Doc; imageUrls: Record<string, string> };
 
-/** Loads a diary with its pages, items and photo URLs. */
-export function useDiary(id: string) {
-  const [state, setState] = useState<DiaryState>({ status: "loading" });
+/** Loads a diary, its pages and items, and object URLs for its photos. */
+export function useDiaryDoc(id: string) {
+  const [state, setState] = useState<DiaryDocState>({ status: "loading" });
 
   useEffect(() => {
     let cancelled = false;
@@ -34,25 +25,19 @@ export function useDiary(id: string) {
         if (!cancelled) setState({ status: "missing" });
         return;
       }
-      const pages = await Promise.all(
-        (await repo.listPages(id)).map(async (page) => ({
-          page,
-          items: await repo.listItems(page.id),
-        })),
-      );
+      const pages = await repo.listPages(id);
+      const items = (
+        await Promise.all(pages.map((page) => repo.listItems(page.id)))
+      ).flat();
 
-      const imageIds = new Set(
-        pages.flatMap(({ items }) =>
-          items.flatMap((i) => (i.type === "photo" ? [i.props.imageId] : [])),
-        ),
-      );
       const imageUrls: Record<string, string> = {};
-      for (const imageId of imageIds) {
-        const blob = await repo.getImageBlob(imageId, "display");
+      for (const item of items) {
+        if (item.type !== "photo" || imageUrls[item.props.imageId]) continue;
+        const blob = await repo.getImageBlob(item.props.imageId, "display");
         if (blob) {
           const url = URL.createObjectURL(blob);
           urls.push(url);
-          imageUrls[imageId] = url;
+          imageUrls[item.props.imageId] = url;
         }
       }
 
@@ -60,7 +45,12 @@ export function useDiary(id: string) {
         urls.forEach((url) => URL.revokeObjectURL(url));
         return;
       }
-      setState({ status: "ready", diary, pages, imageUrls });
+      const doc: Doc = {
+        diary,
+        pages,
+        items: Object.fromEntries(items.map((i) => [i.id, i])),
+      };
+      setState({ status: "ready", doc, imageUrls });
     })().catch((error: unknown) => {
       console.error(error);
       if (!cancelled) setState({ status: "error" });
@@ -72,18 +62,7 @@ export function useDiary(id: string) {
     };
   }, [id]);
 
-  /** Applies a theme immediately, then saves it. */
-  const setTheme = useCallback(
-    async (theme: Theme) => {
-      setState((s) =>
-        s.status === "ready" ? { ...s, diary: { ...s.diary, theme } } : s,
-      );
-      await getRepository().updateDiary(id, { theme });
-    },
-    [id],
-  );
-
-  return { state, setTheme };
+  return state;
 }
 
 /** Loads all diaries, creating the sample diary on first visit. */
