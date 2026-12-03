@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Doc } from "@/lib/editor/operations";
 import type { ImageMap } from "@/lib/images/types";
-import type { Diary } from "@/lib/schema";
-import { getRepository } from "@/lib/repository";
-import { ensureSampleDiary } from "@/lib/seed/sampleDiary";
+import { loadSession } from "@/lib/repository";
 
 type DiaryDocState =
   | { status: "loading" }
@@ -20,7 +18,7 @@ export function useDiaryDoc(id: string) {
     const urls: string[] = [];
 
     (async () => {
-      const repo = getRepository();
+      const { repo } = await loadSession();
       const diary = await repo.getDiary(id);
       if (!diary) {
         if (!cancelled) setState({ status: "missing" });
@@ -74,25 +72,4 @@ export function useDiaryDoc(id: string) {
   }, [id]);
 
   return state;
-}
-
-/** Loads all diaries, creating the sample diary on first visit. */
-export function useDiaries() {
-  const [diaries, setDiaries] = useState<Diary[] | undefined>();
-
-  useEffect(() => {
-    let cancelled = false;
-    const repo = getRepository();
-    ensureSampleDiary(repo)
-      .then(() => repo.listDiaries())
-      .then((list) => {
-        if (!cancelled) setDiaries(list);
-      })
-      .catch((error: unknown) => console.error(error));
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return diaries;
 }

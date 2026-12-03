@@ -16,6 +16,9 @@ export default function Home() {
       >
         Try it now
       </Link>
+      <Link href="/login" className="text-sm text-stone-600 underline">
+        Sign in
+      </Link>
     </main>
   );
 }
