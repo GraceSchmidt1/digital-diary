@@ -7,6 +7,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SupabaseRepository } from "@/lib/repository/SupabaseRepository";
 import { createSampleDiary } from "@/lib/seed/sampleDiary";
+import { newShareToken } from "@/lib/share";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
@@ -153,5 +154,55 @@ describe("RLS", () => {
     expect(
       (await anon.from("diaries").select().eq("id", diaryId)).data ?? [],
     ).toEqual([]);
+  });
+});
+
+describe("share links", () => {
+  const anon = () => createClient(url, publishableKey, noSession);
+  const shared = async (token: string) =>
+    (await anon().rpc("get_shared_diary", { token })).data as {
+      diary: Record<string, unknown>;
+      pages: unknown[];
+      items: unknown[];
+      images: { id: string }[];
+    } | null;
+
+  it("returns nothing for a diary that isn't shared, or a wrong token", async () => {
+    expect(await shared(newShareToken())).toBeNull();
+    expect(await shared("")).toBeNull();
+  });
+
+  it("returns the diary read-only for its token, and nothing once revoked", async () => {
+    const repoA = new SupabaseRepository(a.db, a.id);
+    const token = newShareToken();
+    await repoA.updateDiary(diaryId, { shareToken: token });
+
+    const data = await shared(token);
+    expect(data?.diary.id).toBe(diaryId);
+    expect(data?.diary).not.toHaveProperty("owner_id");
+    expect(data?.diary).not.toHaveProperty("share_token");
+    expect(data?.pages.length).toBeGreaterThan(0);
+    expect(data?.items.length).toBeGreaterThan(0);
+    expect(data?.images.map((i) => i.id)).toContain(imageId);
+
+    // Sharing doesn't open the tables or the photos themselves.
+    const visitor = anon();
+    expect(
+      (await visitor.from("diaries").select().eq("id", diaryId)).data ?? [],
+    ).toEqual([]);
+    expect(
+      (
+        await visitor.storage
+          .from("photos")
+          .download(`${a.id}/${imageId}/display.jpg`)
+      ).data,
+    ).toBeNull();
+
+    // Ordinary updates (like autosave) keep the token.
+    await repoA.updateDiary(diaryId, { title: "Still shared" });
+    expect((await shared(token))?.diary.title).toBe("Still shared");
+
+    await repoA.updateDiary(diaryId, { shareToken: null });
+    expect(await shared(token)).toBeNull();
   });
 });

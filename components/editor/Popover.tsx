@@ -7,9 +7,13 @@ export function Popover({
   label,
   panelLabel,
   children,
+  panelClassName = "grid w-max grid-cols-3 gap-2 sm:grid-cols-5",
+  align = "left",
 }: {
   label: ReactNode;
   panelLabel: string;
+  panelClassName?: string;
+  align?: "left" | "right";
   children: (close: () => void) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -47,7 +51,7 @@ export function Popover({
         <div
           role="menu"
           aria-label={panelLabel}
-          className="absolute top-full left-0 z-[20000] mt-1 grid w-max grid-cols-3 gap-2 rounded-lg border bg-white p-3 shadow-xl sm:grid-cols-5"
+          className={`absolute top-full ${align === "right" ? "right-0" : "left-0"} z-[20000] mt-1 rounded-lg border bg-white p-3 shadow-xl ${panelClassName}`}
         >
           {children(() => setOpen(false))}
         </div>

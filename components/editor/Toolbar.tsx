@@ -6,7 +6,9 @@ import type { SaveStatus } from "@/lib/editor/autosave";
 import { deleteItem, duplicateItem, shiftLayer } from "@/lib/editor/operations";
 import { useEditor, useEditorContext } from "./EditorContext";
 import { AddTools, LabelTools, StickerTools, TapeTools } from "./ItemTools";
+import { ExportMenu } from "./ExportMenu";
 import { PhotoTools } from "./PhotoTools";
+import { ShareButton } from "./ShareButton";
 
 const STATUS_TEXT: Record<SaveStatus, string> = {
   saved: "Saved",
@@ -44,11 +46,13 @@ export function Toolbar({
   pageIndex,
   settingsOpen,
   onToggleSettings,
+  onRead,
 }: {
   status: SaveStatus;
   pageIndex: number;
   settingsOpen: boolean;
   onToggleSettings: () => void;
+  onRead: () => void;
 }) {
   const { store } = useEditorContext();
   const diary = useEditor((s) => s.doc.diary);
@@ -86,6 +90,9 @@ export function Toolbar({
         <ToolButton pressed={settingsOpen} onClick={onToggleSettings}>
           Theme &amp; cover
         </ToolButton>
+        <ShareButton />
+        <ExportMenu pageIndex={pageIndex} />
+        <ToolButton onClick={onRead}>Read</ToolButton>
       </header>
 
       <div

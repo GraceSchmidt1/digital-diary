@@ -29,7 +29,14 @@ export function diffDocs(prev: Doc, next: Doc): DocDiff {
 
 export async function saveDiff(repo: DiaryRepository, diff: DocDiff) {
   if (diff.diary) {
-    const { id, createdAt: _c, updatedAt: _u, ...rest } = diff.diary;
+    // The share token is managed by the share menu, never by the editor doc.
+    const {
+      id,
+      createdAt: _c,
+      updatedAt: _u,
+      shareToken: _s,
+      ...rest
+    } = diff.diary;
     await repo.updateDiary(id, rest);
   }
   // Parents before children on insert; children before parents on delete.

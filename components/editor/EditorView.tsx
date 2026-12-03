@@ -1,14 +1,16 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import Link from "next/link";
 import { Spread } from "@/components/diary/Spread";
+import { Reader } from "@/components/reader/Reader";
 import { useAutosave } from "@/lib/hooks/useAutosave";
 import { EditablePage } from "./EditablePage";
 import { PhotoFocus } from "./PhotoFocus";
 import { ThemePanel } from "./ThemePanel";
 import { useEditor, useEditorContext } from "./EditorContext";
 import { ThumbnailStrip } from "./ThumbnailStrip";
-import { Toolbar } from "./Toolbar";
+import { ToolButton, Toolbar } from "./Toolbar";
 import { useEditorKeyboard } from "./useEditorKeyboard";
 
 export function EditorView() {
@@ -18,12 +20,15 @@ export function EditorView() {
   const pageIndex = useEditor((s) => s.pageIndex);
   const focused = useEditor((s) => s.focusId !== null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [reading, setReading] = useState(false);
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
   const status = useAutosave(store);
   useEditorKeyboard(store);
 
   // Undo or delete can leave the index past the end.
   const index = Math.min(pageIndex, pages.length - 1);
+
+  if (reading) return <ReadMode onEdit={() => setReading(false)} />;
 
   return (
     <>
@@ -38,6 +43,11 @@ export function EditorView() {
           pageIndex={index}
           settingsOpen={settingsOpen}
           onToggleSettings={() => setSettingsOpen((o) => !o)}
+          onRead={() => {
+            store.getState().select(null);
+            setSettingsOpen(false);
+            setReading(true);
+          }}
         />
         <Spread
           pages={pages}
@@ -55,5 +65,31 @@ export function EditorView() {
       {settingsOpen && <ThemePanel onClose={closeSettings} />}
       <PhotoFocus />
     </>
+  );
+}
+
+/** The editor's diary in the page-turn reader. Autosave keeps running underneath. */
+function ReadMode({ onEdit }: { onEdit: () => void }) {
+  const doc = useEditor((s) => s.doc);
+  const images = useEditor((s) => s.images);
+  const items = useMemo(() => Object.values(doc.items), [doc.items]);
+  return (
+    <Reader
+      diary={doc.diary}
+      pages={doc.pages}
+      items={items}
+      images={images}
+      header={
+        <header className="flex items-center gap-2">
+          <Link href="/library" className="text-sm underline">
+            ← Library
+          </Link>
+          <h1 className="mr-auto font-(family-name:--font-fraunces) text-xl">
+            {doc.diary.title}
+          </h1>
+          <ToolButton onClick={onEdit}>Edit</ToolButton>
+        </header>
+      }
+    />
   );
 }

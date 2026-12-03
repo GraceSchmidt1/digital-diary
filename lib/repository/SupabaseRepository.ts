@@ -21,7 +21,7 @@ const iso = (value: unknown) => new Date(String(value)).toISOString();
 
 type Row = Record<string, unknown>;
 
-const toDiary = (r: Row) =>
+export const toDiary = (r: Row) =>
   Diary.parse({
     id: r.id,
     title: r.title,
@@ -48,7 +48,7 @@ const fromDiary = (d: Diary) => ({
   updated_at: d.updatedAt,
 });
 
-const toPage = (r: Row) =>
+export const toPage = (r: Row) =>
   Page.parse({
     id: r.id,
     diaryId: r.diary_id,
@@ -67,7 +67,7 @@ const fromPage = (p: Page) => ({
   updated_at: p.updatedAt,
 });
 
-const toItem = (r: Row) =>
+export const toItem = (r: Row) =>
   PageItem.parse({
     id: r.id,
     pageId: r.page_id,
@@ -151,7 +151,14 @@ export class SupabaseRepository implements DiaryRepository {
     const current = await this.getDiary(id);
     if (!current) throw new NotFoundError("Diary", id);
     const next = Diary.parse({ ...current, ...patch, id, updatedAt: nowIso() });
-    check(await this.db.from("diaries").update(fromDiary(next)).eq("id", id));
+    // Only touch share_token when asked, so autosave can't race the share menu.
+    const { share_token, ...row } = fromDiary(next);
+    check(
+      await this.db
+        .from("diaries")
+        .update("shareToken" in patch ? { ...row, share_token } : row)
+        .eq("id", id),
+    );
     return next;
   }
 
